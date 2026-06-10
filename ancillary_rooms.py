@@ -31,74 +31,80 @@ def place_ancillary_rooms(placed_equipment, room_w, room_h):
 
     rooms = []
 
-    # ── Col A: all 4 rooms stacked, pushed to TOP wall ────────
+    # --------------------------------------------------
+    # THREE COLUMN ANCILLARY LAYOUT
+    # ALL COLUMNS START FROM TOP WALL
+    # --------------------------------------------------
+
+    ups    = next(r for r in ROOM_DEFS if "UPS" in r["name"])
+    scada  = next(r for r in ROOM_DEFS if "SCADA" in r["name"])
+    toilet = next(r for r in ROOM_DEFS if r["name"] == "TOILET")
+    maint  = next(r for r in ROOM_DEFS if "MAINTENANCE" in r["name"])
+    rmu    = next(r for r in ROOM_DEFS if "RMU" in r["name"])
+
+    COLUMN_GAP = 500
+
+    # --------------------------------------------------
+    # COLUMN A : TOILET
+    # --------------------------------------------------
+
     col_a_x = gap_x
 
-    ups    = next(r for r in ROOM_DEFS if "UPS"         in r["name"])
-    scada  = next(r for r in ROOM_DEFS if "SCADA"       in r["name"])
-    toilet = next(r for r in ROOM_DEFS if "TOILET"      in r["name"])
-    maint  = next(r for r in ROOM_DEFS if "MAINTENANCE" in r["name"])
-    rmu    = next(r for r in ROOM_DEFS if "RMU"         in r["name"])
+    TOILET_OFFSET = 2500   # adjust 2000-3500 as needed
+    rooms.append({
+        "name": toilet["name"],
+        "x": col_a_x - TOILET_OFFSET,
+        "y": room_h - toilet["width"],
+        "length": toilet["length"],
+        "width": toilet["width"]
+    })
+    # --------------------------------------------------
+    # COLUMN B : MAINTENANCE + SCADA
+    # --------------------------------------------------
 
-    # Stack order top → bottom: TOILET, MAINTENANCE, SCADA, UPS
-    col_a_order = [toilet, maint, scada, ups]
-    cy = room_h  # start from top wall, stack downward
+    col_b_x = col_a_x + toilet["length"] + COLUMN_GAP
 
-    for rd in col_a_order:
-        cy -= rd["width"]
-        rooms.append({
-            "name":   rd["name"],
-            "x":      col_a_x,
-            "y":      cy,
-            "length": rd["length"],
-            "width":  rd["width"],
-        })
-
-# ── RMU Panel — flush to RIGHT wall, top wall ─────────────
-    rmu_y        = room_h - rmu["width"]          # flush to top wall
-    rmu_actual_x = room_w - rmu["length"]         # flush to right wall
+    maint_y = room_h - maint["width"]
 
     rooms.append({
-        "name":   rmu["name"],
-        "x":      rmu_actual_x,
-        "y":      rmu_y,
-        "length": rmu["length"],
-        "width":  rmu["width"],
+        "name": maint["name"],
+        "x": col_b_x,
+        "y": maint_y,
+        "length": maint["length"],
+        "width": maint["width"]
     })
 
-    # ── UPS & Battery — directly below RMU, same X ────────────
-    ups_y = rmu_y - ups["width"]
-    for r in rooms:
-        if "UPS" in r["name"]:
-            r["x"]      = rmu_actual_x
-            r["y"]      = ups_y
-            r["length"] = rmu["length"]
-            break
+    rooms.append({
+        "name": scada["name"],
+        "x": col_b_x,
+        "y": maint_y - scada["width"],
+        "length": scada["length"],
+        "width": scada["width"]
+    })
 
-# ── Shift Col A to sit LEFT of RMU column ─────────────────
-    # RMU is at room_w - 4100, Col A (3500 wide) sits left of it
-    col_a_new_x = rmu_actual_x - 3500
+    # --------------------------------------------------
+    # COLUMN C : RMU + UPS
+    # --------------------------------------------------
 
-    for r in rooms:
-        if "UPS" not in r["name"] and "RMU" not in r["name"] and not r.get("shutter"):
-            r["x"]      = col_a_new_x
-            r["length"] = 3500   # enforce consistent width
+    col_c_x = col_b_x + maint["length"] + COLUMN_GAP
 
-    # ── Expand room_w so both columns flush to right wall ──────
-    # room_w must equal rmu_actual_x + rmu length (already set)
-    # but rmu_actual_x was set from OLD room_w — recalculate
-    new_rmu_x = room_w - rmu["length"]
-    for r in rooms:
-        if "RMU" in r["name"]:
-            r["x"] = new_rmu_x
-        if "UPS" in r["name"]:
-            r["x"] = new_rmu_x
-            r["length"] = rmu["length"]
+    rmu_y = room_h - rmu["width"]
 
-    col_a_new_x = new_rmu_x - 3500
-    for r in rooms:
-        if "UPS" not in r["name"] and "RMU" not in r["name"] and not r.get("shutter"):
-            r["x"] = col_a_new_x
+    rooms.append({
+        "name": rmu["name"],
+        "x": col_c_x,
+        "y": rmu_y,
+        "length": rmu["length"],
+        "width": rmu["width"]
+    })
+
+    rooms.append({
+        "name": ups["name"],
+        "x": col_c_x,
+        "y": rmu_y - ups["width"],
+        "length": ups["length"],
+        "width": ups["width"]
+    })
     # ── Perforated Rolling Shutter — below each TX ────────────
     SHUTTER_GAP = 200
     shutter_y   = tx_y_min - SHUTTER_GAP - 500   # below TX bottom
@@ -120,19 +126,29 @@ def place_ancillary_rooms(placed_equipment, room_w, room_h):
     new_room_w = ((new_room_w + 499) // 500) * 500
     room_w = new_room_w
 
-    # Final pass — re-anchor everything flush to right wall
+    # Final pass — re-anchor rooms
+
     final_rmu_x = room_w - rmu["length"]
-    final_col_a_x = final_rmu_x - 3500
+
+    final_col_b_x = final_rmu_x - 3550
+    final_col_a_x = final_col_b_x - 3550
+
     for r in rooms:
+
         if r.get("shutter"):
             continue
+
         if "RMU" in r["name"]:
             r["x"] = final_rmu_x
+
         elif "UPS" in r["name"]:
             r["x"] = final_rmu_x
             r["length"] = rmu["length"]
-        else:
+
+        elif r["name"] == "TOILET":
             r["x"] = final_col_a_x
-            r["length"] = 3500
+
+        else:   # Maintenance + Scada
+            r["x"] = final_col_b_x
 
     return rooms, room_w

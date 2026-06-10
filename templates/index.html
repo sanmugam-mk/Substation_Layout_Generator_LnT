@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Substation Layout Generator - Design and generate AutoCAD DXF files">
+    <meta name="theme-color" content="#1e40af">
+    <title>Substation Layout Generator | Professional CAD Design Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>⚡ Substation Layout Generator</h1>
+            <p>Professional CAD Layout Design & AutoCAD DXF Generation Platform</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Left: Form -->
+            <aside class="form-panel">
+                <form id="layoutForm" method="POST" novalidate>
+                    <!-- Power Supply Section -->
+                    <section class="form-section">
+                        <h2>Power Supply</h2>
+                        <div class="form-group">
+                            <label for="supply_kv">Supply Voltage</label>
+                            <select id="supply_kv" name="supply_kv" required>
+                                <option value="11">11 kV</option>
+                                <option value="22">22 kV</option>
+                                <option value="33">33 kV</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- RMU Panel Section -->
+                    <section class="form-section">
+                        <h2>RMU Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="rmu_present" name="rmu_present" value="true">
+                            <label for="rmu_present">Include RMU Panel</label>
+                        </div>
+                        <div id="rmuOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-group">
+                                <label for="rmu_config">Configuration</label>
+                                <select id="rmu_config" name="rmu_config">
+                                    <option value="1incomer+1outgoing">1 Incomer + 1 Outgoing</option>
+                                    <option value="1incomer+2outgoing" selected>1 Incomer + 2 Outgoing</option>
+                                    <option value="2incomer+1outgoing">2 Incomer + 1 Outgoing</option>
+                                    <option value="2incomer+2outgoing">2 Incomer + 2 Outgoing</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- HT Panel Section -->
+                    <section class="form-section">
+                        <h2>HT Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="ht_present" name="ht_present" value="true" checked>
+                            <label for="ht_present">Include HT Panel</label>
+                        </div>
+                        <div id="htOptions" class="collapsible-group">
+                            <div class="form-group">
+                                <label for="ht_config">Configuration</label>
+                                <select id="ht_config" name="ht_config">
+                                    <option value="1incomer+2outgoings" selected>1 Incomer + 2 Outgoings</option>
+                                    <option value="1incomer+3outgoings">1 Incomer + 3 Outgoings</option>
+                                    <option value="1incomer+4outgoings">1 Incomer + 4 Outgoings</option>
+                                    <option value="1incomer+5outgoings">1 Incomer + 5 Outgoings</option>
+                                    <option value="1incomer+6outgoings">1 Incomer + 6 Outgoings</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Transformers Section -->
+                    <section class="form-section">
+                        <h2>Transformers</h2>
+                        <div class="form-group">
+                            <label for="n_transformers">Number of Units</label>
+                            <input type="number" id="n_transformers" name="n_transformers" min="0" value="0">
+                        </div>
+                        <div id="txOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tx_kva">Rating (kVA)</label>
+                                    <input type="number" id="tx_kva" name="tx_kva" value="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tx_length">Length (mm)</label>
+                                    <input type="number" id="tx_length" name="tx_length" value="2000">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tx_width">Width (mm)</label>
+                                    <input type="number" id="tx_width" name="tx_width" value="1500">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tx_height">Height (mm)</label>
+                                    <input type="number" id="tx_height" name="tx_height" value="1800">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- DG Sets Section -->
+                    <section class="form-section">
+                        <h2>DG Sets</h2>
+                        <div class="form-group">
+                            <label for="n_dg_sets">Number of Units</label>
+                            <input type="number" id="n_dg_sets" name="n_dg_sets" min="0" value="0">
+                        </div>
+                        <div id="dgOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dg_length">Length (mm)</label>
+                                    <input type="number" id="dg_length" name="dg_length" value="3500">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dg_width">Width (mm)</label>
+                                    <input type="number" id="dg_width" name="dg_width" value="1500">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dg_location">Location</label>
+                                <select id="dg_location" name="dg_location">
+                                    <option value="indoor">Indoor</option>
+                                    <option value="outdoor">Outdoor</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group checkbox">
+                                <input type="checkbox" id="dg_day_tank_present" name="dg_day_tank_present" value="true">
+                                <label for="dg_day_tank_present">Day Tank</label>
+                            </div>
+                            <div id="dgDayTankOptions" class="sub-collapsible" style="display: none;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="dt_length">Length (mm)</label>
+                                        <input type="number" id="dt_length" name="dt_length" value="1200">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dt_width">Width (mm)</label>
+                                        <input type="number" id="dt_width" name="dt_width" value="800">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group checkbox">
+                                <input type="checkbox" id="dg_sync_present" name="dg_sync_present" value="true">
+                                <label for="dg_sync_present">Sync Panel</label>
+                            </div>
+                            <div id="dgSyncOptions" class="sub-collapsible" style="display: none;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="dgs_length">Length (mm)</label>
+                                        <input type="number" id="dgs_length" name="dgs_length" value="1800">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dgs_width">Width (mm)</label>
+                                        <input type="number" id="dgs_width" name="dgs_width" value="1000">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group checkbox">
+                                <input type="checkbox" id="dg_ngr_present" name="dg_ngr_present" value="true">
+                                <label for="dg_ngr_present">NGR</label>
+                            </div>
+                            <div id="dgNgrOptions" class="sub-collapsible" style="display: none;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="dg_ngr_length">Length (mm)</label>
+                                        <input type="number" id="dg_ngr_length" name="dg_ngr_length" value="1000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="dg_ngr_width">Width (mm)</label>
+                                        <input type="number" id="dg_ngr_width" name="dg_ngr_width" value="800">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Main LT Panel Section -->
+                    <section class="form-section">
+                        <h2>Main LT Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="lt_panel_present" name="lt_panel_present" value="true">
+                            <label for="lt_panel_present">Include LT Panel</label>
+                        </div>
+                        <div id="ltOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="lt_length">Length (mm)</label>
+                                    <input type="number" id="lt_length" name="lt_length" value="2000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="lt_width">Width (mm)</label>
+                                    <input type="number" id="lt_width" name="lt_width" value="1000">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- APFC Panel Section -->
+                    <section class="form-section">
+                        <h2>APFC Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="apfc_present" name="apfc_present" value="true">
+                            <label for="apfc_present">Include APFC Panel</label>
+                        </div>
+                        <div id="apfcOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="apfc_length">Length (mm)</label>
+                                    <input type="number" id="apfc_length" name="apfc_length" value="1500">
+                                </div>
+                                <div class="form-group">
+                                    <label for="apfc_width">Width (mm)</label>
+                                    <input type="number" id="apfc_width" name="apfc_width" value="1000">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Transformer NGR Section -->
+                    <section class="form-section">
+                        <h2>Transformer NGR</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="tx_ngr_present" name="tx_ngr_present" value="true">
+                            <label for="tx_ngr_present">Include TX NGR</label>
+                        </div>
+                        <div id="txNgrOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tx_ngr_length">Length (mm)</label>
+                                    <input type="number" id="tx_ngr_length" name="tx_ngr_length" value="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tx_ngr_width">Width (mm)</label>
+                                    <input type="number" id="tx_ngr_width" name="tx_ngr_width" value="800">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- RTCC Panel Section -->
+                    <section class="form-section">
+                        <h2>RTCC Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="rtcc_present" name="rtcc_present" value="true">
+                            <label for="rtcc_present">Include RTCC Panel</label>
+                        </div>
+                        <div id="rtccOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rtcc_length">Length (mm)</label>
+                                    <input type="number" id="rtcc_length" name="rtcc_length" value="1200">
+                                </div>
+                                <div class="form-group">
+                                    <label for="rtcc_width">Width (mm)</label>
+                                    <input type="number" id="rtcc_width" name="rtcc_width" value="900">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Auxiliary Panel Section -->
+                    <section class="form-section">
+                        <h2>Auxiliary Power</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="aux_present" name="aux_present" value="true">
+                            <label for="aux_present">Include Auxiliary Panel</label>
+                        </div>
+                        <div id="auxOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="aux_length">Length (mm)</label>
+                                    <input type="number" id="aux_length" name="aux_length" value="1500">
+                                </div>
+                                <div class="form-group">
+                                    <label for="aux_width">Width (mm)</label>
+                                    <input type="number" id="aux_width" name="aux_width" value="1000">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Substation Panel Section -->
+                    <section class="form-section">
+                        <h2>Substation Panel</h2>
+                        <div class="form-group checkbox">
+                            <input type="checkbox" id="sub_present" name="sub_present" value="true">
+                            <label for="sub_present">Include Substation Panel</label>
+                        </div>
+                        <div id="subOptions" class="collapsible-group" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sub_length">Length (mm)</label>
+                                    <input type="number" id="sub_length" name="sub_length" value="2000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sub_width">Width (mm)</label>
+                                    <input type="number" id="sub_width" name="sub_width" value="1500">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions">
+                        <button type="button" id="previewBtn" class="btn btn-preview">
+                            <span>📐 Preview</span>
+                        </button>
+                        <button type="button" id="downloadBtn" class="btn btn-download" disabled>
+                            <span>💾 Download DXF</span>
+                        </button>
+                    </div>
+
+                    <div id="loading" class="loading" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Generating Layout...</p>
+                    </div>
+
+                    <div id="error" class="error-message" style="display: none;"></div>
+                </form>
+            </aside>
+
+            <!-- Right: Preview -->
+            <main class="preview-panel">
+                <h2>Layout Preview</h2>
+                <div class="preview-info">
+                    <p id="roomInfo">📋 No layout generated yet. Click <strong>Preview</strong> to visualize your design.</p>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="layoutCanvas" width="600" height="600"></canvas>
+                </div>
+                <div class="preview-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"></div>
+                        <span>Electrical Equipment</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);"></div>
+                        <span>Ancillary Rooms</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border: 2px solid #4b5563;"></div>
+                        <span>Room Boundary</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
